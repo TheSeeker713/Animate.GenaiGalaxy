@@ -30,6 +30,10 @@
 
 4. **[DEPENDENCY_UPGRADES.md](./DEPENDENCY_UPGRADES.md)** — Planned major bumps (TipTap 3, Vite 8)
 
+5. **[MAC_AUDIT.md](./MAC_AUDIT.md)** — December 2026 Mac verification: what runs, what fails, security
+
+6. **[IPAD_AND_FINAL_BUILD.md](./IPAD_AND_FINAL_BUILD.md)** — Apple Pencil Pro on the web, iPad work, and `studio.genaigalaxy.com`
+
 ---
 
 ## 📦 Archived Plans
