@@ -11,6 +11,11 @@ import type {
   StoryItem,
   Chapter,
 } from '../types/story'
+import {
+  ensureStoryMediaPersisted,
+  hydrateStoryMedia,
+  serializeStoryMediaForDb,
+} from './storyMediaStorage'
 
 // Extended types for database storage (includes storyId for indexing)
 export interface DBStoryNode extends StoryNode {
@@ -117,8 +122,7 @@ export async function loadFullStory(storyId: string): Promise<Story | null> {
   const items = await db.items.where('storyId').equals(storyId).toArray()
   const chapters = await db.chapters.where('storyId').equals(storyId).toArray()
   
-  // Remove storyId from nested objects
-  return {
+  const loaded: Story = {
     ...story,
     nodes: nodes.map(({ storyId, chapterId, ...node }) => node as StoryNode),
     connections: edges.map(({ storyId, ...edge }) => edge as StoryConnection),
@@ -127,12 +131,17 @@ export async function loadFullStory(storyId: string): Promise<Story | null> {
     items: items.map(({ storyId, ...item }) => item as StoryItem),
     chapters: chapters.map(({ storyId, ...chapter }) => chapter as Chapter),
   }
+
+  return hydrateStoryMedia(loaded)
 }
 
 /**
  * Save story with all related data
  */
 export async function saveFullStory(story: Story): Promise<void> {
+  await ensureStoryMediaPersisted(story)
+  const storyForDb = serializeStoryMediaForDb(story)
+
   await db.transaction('rw', [
     db.stories,
     db.nodes,
@@ -142,68 +151,60 @@ export async function saveFullStory(story: Story): Promise<void> {
     db.items,
     db.chapters,
   ], async () => {
-    // Save story metadata
-    await db.stories.put(story)
-    
-    // Clear existing data for this story
-    await db.nodes.where('storyId').equals(story.id).delete()
-    await db.edges.where('storyId').equals(story.id).delete()
-    await db.characters.where('storyId').equals(story.id).delete()
-    await db.locations.where('storyId').equals(story.id).delete()
-    await db.items.where('storyId').equals(story.id).delete()
-    await db.chapters.where('storyId').equals(story.id).delete()
-    
-    // Save nodes with storyId
-    if (story.nodes.length > 0) {
-      const dbNodes: DBStoryNode[] = story.nodes.map((node) => ({
+    await db.stories.put(storyForDb)
+
+    await db.nodes.where('storyId').equals(storyForDb.id).delete()
+    await db.edges.where('storyId').equals(storyForDb.id).delete()
+    await db.characters.where('storyId').equals(storyForDb.id).delete()
+    await db.locations.where('storyId').equals(storyForDb.id).delete()
+    await db.items.where('storyId').equals(storyForDb.id).delete()
+    await db.chapters.where('storyId').equals(storyForDb.id).delete()
+
+    if (storyForDb.nodes.length > 0) {
+      const dbNodes: DBStoryNode[] = storyForDb.nodes.map((node) => ({
         ...node,
-        storyId: story.id,
-        chapterId: findNodeChapter(node.id, story.chapters),
+        storyId: storyForDb.id,
+        chapterId: findNodeChapter(node.id, storyForDb.chapters),
       }))
       await db.nodes.bulkAdd(dbNodes)
     }
-    
-    // Save edges with storyId
-    if (story.connections.length > 0) {
-      const dbEdges: DBStoryConnection[] = story.connections.map((edge) => ({
+
+    if (storyForDb.connections.length > 0) {
+      const dbEdges: DBStoryConnection[] = storyForDb.connections.map((edge) => ({
         ...edge,
-        storyId: story.id,
+        storyId: storyForDb.id,
       }))
       await db.edges.bulkAdd(dbEdges)
     }
-    
-    // Save characters
-    if (story.characters.length > 0) {
-      const dbCharacters: DBStoryCharacter[] = story.characters.map((char) => ({
+
+    if (storyForDb.characters.length > 0) {
+      const dbCharacters: DBStoryCharacter[] = storyForDb.characters.map((char) => ({
         ...char,
-        storyId: story.id,
+        storyId: storyForDb.id,
       }))
       await db.characters.bulkAdd(dbCharacters)
     }
-    
-    // Save locations
-    if (story.locations.length > 0) {
-      const dbLocations: DBStoryLocation[] = story.locations.map((loc) => ({
+
+    if (storyForDb.locations.length > 0) {
+      const dbLocations: DBStoryLocation[] = storyForDb.locations.map((loc) => ({
         ...loc,
-        storyId: story.id,
+        storyId: storyForDb.id,
       }))
       await db.locations.bulkAdd(dbLocations)
     }
-    
-    // Save items
-    if (story.items.length > 0) {
-      const dbItems: DBStoryItem[] = story.items.map((item) => ({
+
+    if (storyForDb.items.length > 0) {
+      const dbItems: DBStoryItem[] = storyForDb.items.map((item) => ({
         ...item,
-        storyId: story.id,
+        storyId: storyForDb.id,
       }))
       await db.items.bulkAdd(dbItems)
     }
-    
-    // Save chapters
-    if (story.chapters.length > 0) {
-      const dbChapters: DBChapter[] = story.chapters.map((chapter) => ({
+
+    if (storyForDb.chapters.length > 0) {
+      const dbChapters: DBChapter[] = storyForDb.chapters.map((chapter) => ({
         ...chapter,
-        storyId: story.id,
+        storyId: storyForDb.id,
       }))
       await db.chapters.bulkAdd(dbChapters)
     }

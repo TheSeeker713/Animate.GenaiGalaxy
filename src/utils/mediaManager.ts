@@ -4,6 +4,7 @@
 import imageCompression from 'browser-image-compression'
 import { nanoid } from 'nanoid'
 import type { MediaAsset } from '../types/story'
+import { persistStoryMediaBlob } from './storyMediaStorage'
 
 // Configuration
 const MAX_FILE_SIZE = 10 * 1024 * 1024  // 10MB
@@ -54,12 +55,15 @@ export async function uploadMedia(file: File): Promise<MediaAsset> {
     thumbnail = await generateVideoThumbnail(file)
   }
   
-  // Create blob URL for storage
-  const url = URL.createObjectURL(processedBlob)
   const contentHash = await computeBlobSha256(processedBlob)
+  const assetId = nanoid()
+  await persistStoryMediaBlob(assetId, processedBlob)
+
+  // Create blob URL for in-session display (bytes live in IndexedDB)
+  const url = URL.createObjectURL(processedBlob)
 
   return {
-    id: nanoid(),
+    id: assetId,
     type: isImage ? 'image' : 'video',
     url,
     thumbnail,

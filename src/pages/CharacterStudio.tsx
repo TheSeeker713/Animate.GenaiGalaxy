@@ -7,8 +7,9 @@ import PlaybackCanvas from '@/components/character/PlaybackCanvas'
 import MorphPanel from '@/components/character/MorphPanel'
 import ExportModal from '@/components/character/ExportModal'
 import WebcamPanel from '@/components/character/WebcamPanel'
-import type { CharacterTemplate, CharacterLayer } from '@/types/character'
+import type { Character, CharacterTemplate, CharacterLayer } from '@/types/character'
 import Konva from 'konva'
+import { loadFromIndexedDB, loadFromLocalStorage } from '@/utils/storageManager'
 
 export default function CharacterStudio() {
   const { characterId } = useParams()
@@ -47,15 +48,28 @@ export default function CharacterStudio() {
   
   useEffect(() => {
     if (characterId === 'new') {
-      // Show template gallery for new character
       setShowTemplateGallery(true)
-    } else if (characterId) {
-      // Load existing character from localStorage
-      const saved = localStorage.getItem(`character-${characterId}`)
-      if (saved) {
-        const character = JSON.parse(saved)
-        useCharacterStore.setState({ currentCharacter: character })
+      return
+    }
+    if (!characterId) return
+
+    let cancelled = false
+    ;(async () => {
+      const key = `character-${characterId}`
+      const fromIdb = await loadFromIndexedDB<Character>(key)
+      if (cancelled) return
+      if (fromIdb.success && fromIdb.data) {
+        useCharacterStore.setState({ currentCharacter: fromIdb.data })
+        return
       }
+      const fromLs = loadFromLocalStorage<Character>(key)
+      if (fromLs.success && fromLs.data) {
+        useCharacterStore.setState({ currentCharacter: fromLs.data })
+      }
+    })()
+
+    return () => {
+      cancelled = true
     }
   }, [characterId])
   
@@ -105,6 +119,10 @@ export default function CharacterStudio() {
   
   const handleSave = async () => {
     await saveCharacter()
+    const saved = useCharacterStore.getState().currentCharacter
+    if (saved && characterId === 'new') {
+      navigate(`/character/${saved.id}`, { replace: true })
+    }
   }
   
   const handleTemplateSelect = async (template: CharacterTemplate) => {

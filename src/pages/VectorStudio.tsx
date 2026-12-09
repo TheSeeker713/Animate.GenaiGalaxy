@@ -18,6 +18,7 @@ export default function VectorStudio() {
       const result = getProjectById(projectId)
       if (result.success && result.data) {
         setCurrentProject(result.data)
+        useVectorStore.getState().switchProject(projectId)
       } else {
         navigate('/')
       }

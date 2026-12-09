@@ -19,6 +19,7 @@ import type { Node, Edge } from 'reactflow'
 import { eventBus, safeEmit } from '../utils/eventBus'
 import { sanitizeText, validateCondition, enforceLimit } from '../utils/validators'
 import { saveFullStory, loadFullStory } from '../utils/storyDb'
+import { deleteStoryMediaBlob } from '../utils/storyMediaStorage'
 import { reportError } from '../utils/reportError'
 import { useProjectStore } from './projectStore'
 import { showToast } from './toastStore'
@@ -157,18 +158,16 @@ const createDefaultNodeData = (type: NodeType): NodeData => {
   }
 }
 
-// Helper function for throttled history management
-function addHistoryEntry(draft: any) {
-  // Remove any history after current index
+type HistorySnapshot = { nodes: Node[]; edges: Edge[] }
+
+function applyHistorySnapshot(draft: {
+  history: HistorySnapshot[]
+  historyIndex: number
+  nodes: Node[]
+  edges: Edge[]
+}, snapshot: HistorySnapshot) {
   draft.history = draft.history.slice(0, draft.historyIndex + 1)
-  
-  // Add current state (deep clone to avoid reference issues)
-  draft.history.push({ 
-    nodes: JSON.parse(JSON.stringify(draft.nodes)), 
-    edges: JSON.parse(JSON.stringify(draft.edges)) 
-  })
-  
-  // Limit history size
+  draft.history.push(snapshot)
   if (draft.history.length > MAX_HISTORY) {
     draft.history.shift()
   } else {
@@ -176,11 +175,22 @@ function addHistoryEntry(draft: any) {
   }
 }
 
-// Throttled version to reduce overhead (500ms)
-const throttledAddToHistory = throttle(addHistoryEntry, 500, { 
-  leading: false, 
-  trailing: true 
+// Throttled history uses a snapshot taken inside the Immer producer, not the live draft.
+const throttledAddToHistory = throttle((snapshot: HistorySnapshot) => {
+  useStoryStore.setState((draft) => {
+    applyHistorySnapshot(draft, snapshot)
+  })
+}, 500, {
+  leading: false,
+  trailing: true,
 })
+
+function captureHistorySnapshot(draft: { nodes: Node[]; edges: Edge[] }): HistorySnapshot {
+  return {
+    nodes: JSON.parse(JSON.stringify(draft.nodes)),
+    edges: JSON.parse(JSON.stringify(draft.edges)),
+  }
+}
 
 export const useStoryStore = create<StoryStore>()(
   immer((set, get) => ({
@@ -251,7 +261,7 @@ export const useStoryStore = create<StoryStore>()(
     
     set((draft) => {
       draft.nodes.push(newNode)
-      throttledAddToHistory(draft)
+      throttledAddToHistory(captureHistorySnapshot(draft))
     })
   },
   
@@ -283,7 +293,7 @@ export const useStoryStore = create<StoryStore>()(
         const node = draft.nodes.find(n => n.id === nodeId)
         if (node) {
           node.data = { ...node.data, ...data }
-          throttledAddToHistory(draft)
+          throttledAddToHistory(captureHistorySnapshot(draft))
         }
       })
     } catch (error) {
@@ -319,7 +329,7 @@ export const useStoryStore = create<StoryStore>()(
       if (draft.selectedNodeId === nodeId) {
         draft.selectedNodeId = null
       }
-      throttledAddToHistory(draft)
+      throttledAddToHistory(captureHistorySnapshot(draft))
     })
   },
   
@@ -341,14 +351,14 @@ export const useStoryStore = create<StoryStore>()(
     
     set((draft) => {
       draft.edges.push(edge)
-      throttledAddToHistory(draft)
+      throttledAddToHistory(captureHistorySnapshot(draft))
     })
   },
   
   deleteEdge: (edgeId) => {
     set((draft) => {
       draft.edges = draft.edges.filter((edge) => edge.id !== edgeId)
-      throttledAddToHistory(draft)
+      throttledAddToHistory(captureHistorySnapshot(draft))
     })
   },
   
@@ -499,6 +509,7 @@ export const useStoryStore = create<StoryStore>()(
   },
   
   deleteMediaAsset: (id) => {
+    void deleteStoryMediaBlob(id)
     set((draft) => {
       draft.mediaLibrary = draft.mediaLibrary.filter(m => m.id !== id)
     })
@@ -774,6 +785,11 @@ export const useStoryStore = create<StoryStore>()(
   
   loadStory: async (storyId) => {
     try {
+      const { currentStory } = get()
+      if (currentStory?.id === storyId) {
+        return
+      }
+
       const story = await loadFullStory(storyId)
       
       if (!story) {
