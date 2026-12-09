@@ -17,8 +17,8 @@ The dashboard creates and opens projects for four studio types. Routes are lazy-
 | Studio | Route | Status (verified Dec 2026) |
 |--------|--------|----------------------------|
 | **Raster** | `/raster/:projectId` (onboarding at `/raster`) | Frame-by-frame drawing (Konva), timeline thumbnails, onion skin, layers and blend modes, playback, GIF export. Stylus pressure via Pointer Events on brush and eraser; mice use constant width. |
-| **Vector** | `/vector/:projectId` | Shapes, pen polyline paths, grid/snap, single-frame SVG export. All vector projects currently share one persisted canvas (see [docs/MAC_AUDIT.md](docs/MAC_AUDIT.md)). |
-| **Character** | `/character/:projectId`, gallery at `/character/new` | Ten placeholder templates (emoji thumbnails, minimal layer content). Morph/bones UI, webcam panel, PNG and Spine-style JSON export. Face tracking loads MediaPipe from the network; puppeteering is partial, not a finished production pipeline. Saved characters in IndexedDB may not reopen from the dashboard until load path is fixed. |
+| **Vector** | `/vector/:projectId` | Shapes, pen polyline paths, grid/snap, single-frame SVG export. Each project keeps its own canvas. |
+| **Character** | `/character/:projectId`, gallery at `/character/new` | Ten placeholder templates (emoji thumbnails, minimal layer content). Morph/bones UI, webcam panel, PNG and Spine-style JSON export. Face tracking loads MediaPipe from the network; puppeteering is partial, not a finished production pipeline. Saving a character stores it in IndexedDB and reopening that project loads it back. |
 | **Story** | `/story/:projectId` | Branching graph (React Flow), node inspectors, asset search, preview, Dexie persistence. Optional local OpenAI-compatible assistant when `VITE_LOCAL_AI_URL` is set at build time. |
 
 ## Requirements
@@ -85,7 +85,7 @@ Issues and pull requests are welcome. Before opening a PR, run `npm run lint` an
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE). You may use, modify, and distribute the code, including in commercial products, provided the copyright notice and license text are included in copies or substantial portions.
+This project is licensed under the [MIT License](LICENSE). Anyone may use, copy, modify, and sell the code or a changed version of it, including in a commercial product. Copies and substantial portions must keep the copyright notice and license text.
 
 SPDX identifier: `MIT`
 
