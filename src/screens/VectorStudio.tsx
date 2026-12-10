@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useVectorStore } from '../store/vectorStore'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate } from '../lib/studioNav'
 import { useProjectStore } from '../store/projectStore'
 import VectorToolbar from '../components/vector/VectorToolbar'
 import VectorCanvas from '../components/vector/VectorCanvas'

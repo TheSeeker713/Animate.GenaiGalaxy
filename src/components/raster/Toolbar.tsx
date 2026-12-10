@@ -1,5 +1,6 @@
 import { useState, memo } from 'react'
 import { useAnimationStore } from '../../store/useAnimationStore'
+import { Dialog } from '../ui/Dialog'
 import CanvasColorPicker from './CanvasColorPicker'
 import { 
   Paintbrush, Eraser, MousePointer, Move, Square, Circle, Minus, 
@@ -28,6 +29,7 @@ function Toolbar() {
     clearCurrentFrame,
     addColorToPalette,
   } = useAnimationStore()
+  const [confirmClear, setConfirmClear] = useState(false)
 
   const [showColorPalette, setShowColorPalette] = useState(false)
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false)
@@ -208,7 +210,7 @@ function Toolbar() {
         className={`tool-button ${puppetMode ? 'tool-button--active' : ''}`}
         title="Toggle Puppet Mode (P)"
       >
-        🎭 Puppet
+        Puppet
       </button>
 
       {/* Onion Skin Toggle */}
@@ -223,17 +225,26 @@ function Toolbar() {
 
       {/* Clear Frame */}
       <button
-        onClick={() => {
-          if (confirm('Clear all drawing on current frame?')) {
-            clearCurrentFrame()
-          }
-        }}
+        onClick={() => setConfirmClear(true)}
         className="tool-button tool-button--danger"
         title="Clear Current Frame"
       >
         <Trash2 size={18} />
         <span className="ml-1">Clear</span>
       </button>
+      <Dialog
+        open={confirmClear}
+        title="Clear frame"
+        tone="danger"
+        confirmLabel="Clear"
+        onClose={() => setConfirmClear(false)}
+        onConfirm={() => {
+          clearCurrentFrame()
+          setConfirmClear(false)
+        }}
+      >
+        Clear all drawing on the current frame?
+      </Dialog>
 
       {/* Text Formatting (shown when text tool is active) */}
       {currentTool === 'text' && (

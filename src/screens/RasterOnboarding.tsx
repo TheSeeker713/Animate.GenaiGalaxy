@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '../lib/studioNav'
 import { useProjectStore } from '@/store/projectStore'
 
 type CanvasType = 'standard' | 'square' | 'vertical' | 'custom'
@@ -99,7 +99,6 @@ export default function RasterOnboarding() {
                 : 'border-slate-700 bg-slate-800/50 hover:border-slate-600'
             }`}
           >
-            <div className="text-4xl mb-2">✨</div>
             <h2 className="text-xl font-bold mb-1">Create New Project</h2>
             <p className="text-slate-400 text-sm">Start with a blank canvas</p>
           </button>
@@ -112,7 +111,6 @@ export default function RasterOnboarding() {
                 : 'border-slate-700 bg-slate-800/50 hover:border-slate-600'
             }`}
           >
-            <div className="text-4xl mb-2">📂</div>
             <h2 className="text-xl font-bold mb-1">Open Existing Project</h2>
             <p className="text-slate-400 text-sm">Continue where you left off</p>
           </button>
@@ -147,12 +145,6 @@ export default function RasterOnboarding() {
                         : 'border-slate-700 bg-slate-800/50 hover:border-slate-600'
                     }`}
                   >
-                    <div className="text-2xl mb-2">
-                      {type === 'standard' && '🖥️'}
-                      {type === 'square' && '⬜'}
-                      {type === 'vertical' && '📱'}
-                      {type === 'custom' && '⚙️'}
-                    </div>
                     <div className="text-sm font-medium capitalize">{type}</div>
                   </button>
                 ))}
@@ -174,10 +166,7 @@ export default function RasterOnboarding() {
                           : 'border-slate-700 bg-slate-800/50 hover:border-slate-600'
                       }`}
                     >
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className="text-2xl">{preset.icon}</span>
-                        <span className="text-sm font-medium text-cyan-400">{preset.ratio}</span>
-                      </div>
+                      <div className="mb-2 text-sm font-medium text-cyan-400">{preset.ratio}</div>
                       <div className="font-medium mb-1">{preset.name}</div>
                       <div className="text-xs text-slate-400">{preset.width} × {preset.height}</div>
                     </button>
@@ -257,7 +246,6 @@ export default function RasterOnboarding() {
           <div>
             {recentRasterProjects.length === 0 ? (
               <div className="text-center py-16 bg-slate-800/30 rounded-xl border border-slate-700">
-                <div className="text-6xl mb-4">🎨</div>
                 <h3 className="text-xl font-bold mb-2">No raster projects yet</h3>
                 <p className="text-slate-400 mb-6">Create your first project to get started!</p>
                 <button
@@ -279,7 +267,7 @@ export default function RasterOnboarding() {
                       {project.thumbnail ? (
                         <img src={project.thumbnail} alt={project.name} className="w-full h-full object-cover" />
                       ) : (
-                        <div className="text-4xl">🎨</div>
+                        <div className="text-xs uppercase tracking-wide text-slate-500">Raster</div>
                       )}
                     </div>
                     <div className="p-4">

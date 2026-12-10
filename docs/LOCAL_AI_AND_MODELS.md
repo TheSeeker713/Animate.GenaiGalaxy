@@ -11,17 +11,17 @@ Your downloaded models live under **`D:/models`** (top-level folders such as `LL
 3. In the project root, create `.env.local`:
 
 ```env
-VITE_LOCAL_AI_URL=http://127.0.0.1:11434
-VITE_LOCAL_AI_MODEL=llama3.2
+NEXT_PUBLIC_LOCAL_AI_URL=http://127.0.0.1:11434
+NEXT_PUBLIC_LOCAL_AI_MODEL=llama3.2
 ```
 
-Adjust `VITE_LOCAL_AI_MODEL` to the tag shown by `ollama list`.
+Adjust `NEXT_PUBLIC_LOCAL_AI_MODEL` to the tag shown by `ollama list`. A build also accepts the older `VITE_LOCAL_AI_URL` and `VITE_LOCAL_AI_MODEL` names and copies them onto the public variables.
 
 4. Restart `npm run dev`. Story Builder will show **Local AI** in the toolbar when the URL is set.
 
 ## API shape
 
-The client uses **OpenAI-compatible** `POST {VITE_LOCAL_AI_URL}/v1/chat/completions` (supported by current Ollama and many local runners).
+The client uses **OpenAI-compatible** `POST {NEXT_PUBLIC_LOCAL_AI_URL}/v1/chat/completions` (supported by current Ollama and many local runners).
 
 ## Machine profile
 

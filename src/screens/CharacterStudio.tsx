@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate } from '../lib/studioNav'
 import { useCharacterStore } from '@/store/characterStore'
 import TemplateGallery from '@/components/character/TemplateGallery'
 import CharacterCanvas from '@/components/character/CharacterCanvas'

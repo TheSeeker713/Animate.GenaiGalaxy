@@ -12,14 +12,14 @@ A custom domain (`studio.genaigalaxy.com`) is planned; DNS is not pointed at Clo
 
 ## Studios
 
-The dashboard creates and opens projects for four studio types. Routes are lazy-loaded (`src/App.tsx`).
+The dashboard creates and opens projects for four studio types. Routes are client-rendered from `app/page.tsx` and `app/[[...slug]]/page.tsx`.
 
 | Studio | Route | Status (verified Dec 2026) |
 |--------|--------|----------------------------|
-| **Raster** | `/raster/:projectId` (onboarding at `/raster`) | Frame-by-frame drawing (Konva), timeline thumbnails, onion skin, layers and blend modes, playback, GIF export. Stylus pressure via Pointer Events on brush and eraser; mice use constant width. |
+| **Raster** | `/raster/:projectId` (onboarding at `/raster`) | Frame-by-frame drawing on a React Three Fiber viewport (Three.js WebGPU, WebGL 2 when WebGPU is unavailable). Timeline, onion skin, layers, playback, GIF and PNG export. Stylus pressure and tilt via Pointer Events on brush and eraser; mice use constant width. |
 | **Vector** | `/vector/:projectId` | Shapes, pen polyline paths, grid/snap, single-frame SVG export. Each project keeps its own canvas. |
 | **Character** | `/character/:projectId`, gallery at `/character/new` | Ten placeholder templates (emoji thumbnails, minimal layer content). Morph/bones UI, webcam panel, PNG and Spine-style JSON export. Face tracking loads MediaPipe from the network; puppeteering is partial, not a finished production pipeline. Saving a character stores it in IndexedDB and reopening that project loads it back. |
-| **Story** | `/story/:projectId` | Branching graph (React Flow), node inspectors, asset search, preview, Dexie persistence. Optional local OpenAI-compatible assistant when `VITE_LOCAL_AI_URL` is set at build time. |
+| **Story** | `/story/:projectId` | Branching graph (React Flow), node inspectors, asset search, preview, Dexie persistence. Optional local OpenAI-compatible assistant when `NEXT_PUBLIC_LOCAL_AI_URL` is set at build time. |
 
 ## Requirements
 
@@ -30,10 +30,10 @@ The dashboard creates and opens projects for four studio types. Routes are lazy-
 
 ```bash
 npm install          # or npm ci
-npm run dev          # Vite dev server (default http://localhost:5173)
-npm run build        # tsc && vite build → dist/
-npm run preview      # serve production build locally
-npm run lint         # ESLint on src/
+npm run dev          # Next.js dev server (default http://localhost:3000)
+npm run build        # next build → out/
+npm run preview      # serve the static export locally (http://127.0.0.1:4173)
+npm run lint         # ESLint on src/ and app/
 npm run test         # Vitest unit tests
 npm run test:e2e     # Playwright (run npm run build first; install Chromium via npx playwright install chromium)
 ```
@@ -42,27 +42,27 @@ Continuous integration runs on **GitHub Actions** (lint, unit tests, build, Play
 
 ## Architecture (brief)
 
-- **UI:** React 19, React Router 7, Tailwind CSS 4, Lucide icons
-- **Canvas:** Konva / react-konva (raster and vector); Pixi.js for character playback placeholder
+- **UI:** React 19.2, Next.js 16, Tailwind CSS 4, Lucide icons
+- **Raster viewport:** React Three Fiber 10 and Three.js. The default renderer is `WebGPURenderer`, which uses WebGL 2 when WebGPU is not available. Vector and character canvases still use Konva until those studios move onto the same viewport. Pixi.js remains the character playback placeholder.
 - **Story graph:** React Flow; rich text via TipTap
 - **State:** Zustand (with persist where applicable); Immer in story history
 - **Storage:** Dexie (stories, character payloads); project index and raster data in `localStorage`
 - **Vision:** `@mediapipe/tasks-vision` for webcam face landmarks (CDN-fetched WASM and models)
-- **Build:** Vite 8, TypeScript 5.9
+- **Build:** Next.js static export, TypeScript 5.9. React is pinned to 19.2.9 so it stays inside the React Three Fiber 10 peer range.
 
 ```
+app/                 Next.js routes (dashboard and client catch-all)
 src/
-├── pages/           Dashboard, RasterStudio, VectorStudio, CharacterStudio, StoryBuilder, …
-├── components/      raster/, vector/, character/, story/, common/
+├── studio/          client route shell
+├── screens/         Dashboard, RasterStudio, VectorStudio, CharacterStudio, StoryBuilder
+├── components/      raster/, vector/, character/, story/, viewport/, ui/
 ├── store/           project, animation, vector, character, story stores
-├── utils/           exporters, storyDb, pressureInput, mediaPipe helpers, …
-├── App.tsx          routes and error boundaries
-└── main.tsx
+└── utils/           exporters, storyDb, pressureInput, mediaPipe helpers
 ```
 
 ## Browser notes
 
-- **Recommended:** Recent Chromium (Chrome or Edge) for GPU-backed Konva and Pointer Event pressure on raster.
+- **Recommended:** Recent Chromium (Chrome or Edge) so the raster viewport can use WebGPU. Other browsers get the automatic WebGL 2 fallback. Pointer Event pressure works on the raster brush and eraser.
 - **Safari / Firefox:** Supported for general use; iPad Safari exposes pen pressure on raster; vector drawing uses mouse events only today.
 - **Data:** Clearing site data or switching browsers/devices does not sync projects; there is no account backend in this repository.
 - **Offline:** Character face tracking requires network access to load MediaPipe assets unless those URLs are vendored later.

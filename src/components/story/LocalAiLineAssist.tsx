@@ -22,7 +22,7 @@ export function LocalAiLineAssist({
   const run = async () => {
     if (!isLocalAiConfigured()) {
       showToast(
-        'Set VITE_LOCAL_AI_URL (e.g. Ollama http://127.0.0.1:11434) in .env.local.',
+        'Set NEXT_PUBLIC_LOCAL_AI_URL (e.g. Ollama http://127.0.0.1:11434) in .env.local.',
         'warning'
       )
       return

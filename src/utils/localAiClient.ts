@@ -1,6 +1,6 @@
 /**
  * OpenAI-compatible local LLM bridge (Ollama, LM Studio, llama.cpp server, etc.)
- * Set VITE_LOCAL_AI_URL (e.g. http://127.0.0.1:11434) and optional VITE_LOCAL_AI_MODEL.
+ * Set NEXT_PUBLIC_LOCAL_AI_URL (e.g. http://127.0.0.1:11434) and optional NEXT_PUBLIC_LOCAL_AI_MODEL.
  */
 
 export function isLocalAiConfigured(): boolean {
@@ -8,12 +8,12 @@ export function isLocalAiConfigured(): boolean {
 }
 
 function getBaseUrl(): string {
-  const u = import.meta.env.VITE_LOCAL_AI_URL as string | undefined
+  const u = process.env.NEXT_PUBLIC_LOCAL_AI_URL
   return typeof u === 'string' ? u.replace(/\/$/, '') : ''
 }
 
 export function getLocalAiModel(): string {
-  return (import.meta.env.VITE_LOCAL_AI_MODEL as string | undefined) || 'llama3.2'
+  return process.env.NEXT_PUBLIC_LOCAL_AI_MODEL || 'llama3.2'
 }
 
 export type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string }
@@ -24,7 +24,7 @@ export async function chatCompletion(
 ): Promise<string> {
   const base = getBaseUrl()
   if (!base) {
-    throw new Error('Local AI is not configured. Set VITE_LOCAL_AI_URL in .env')
+    throw new Error('Local AI is not configured. Set NEXT_PUBLIC_LOCAL_AI_URL in .env')
   }
   const model = getLocalAiModel()
   const res = await fetch(`${base}/v1/chat/completions`, {

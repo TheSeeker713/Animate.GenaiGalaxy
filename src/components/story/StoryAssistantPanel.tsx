@@ -20,7 +20,7 @@ export default function StoryAssistantPanel({ open, onClose }: Props) {
 
   const run = async () => {
     if (!isLocalAiConfigured()) {
-      showToast('Configure VITE_LOCAL_AI_URL in .env.local (see docs/LOCAL_AI_AND_MODELS.md).', 'warning')
+      showToast('Configure NEXT_PUBLIC_LOCAL_AI_URL in .env.local (see docs/LOCAL_AI_AND_MODELS.md).', 'warning')
       return
     }
     if (!currentStory || !question.trim()) {
@@ -67,7 +67,7 @@ export default function StoryAssistantPanel({ open, onClose }: Props) {
           <p className="text-slate-500 text-xs">
             Background intelligence: asks your local LLM (Ollama, etc.) about structure and
             beats. No cloud — requires{' '}
-            <code className="text-cyan-400">VITE_LOCAL_AI_URL</code>.
+            <code className="text-cyan-400">NEXT_PUBLIC_LOCAL_AI_URL</code>.
           </p>
           <label className="block text-slate-400 text-xs mb-1">Question</label>
           <textarea

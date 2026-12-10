@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate } from '../lib/studioNav'
 import { useAnimationStore } from '../store/useAnimationStore'
 import { useProjectStore } from '../store/projectStore'
 import Toolbar from '../components/raster/Toolbar'
@@ -235,7 +235,7 @@ export default function RasterStudio() {
                 className="studio-button-primary"
                 title="Export Animation (Ctrl+E)"
               >
-                📥 Export
+                Export
               </button>
             </div>
           </div>

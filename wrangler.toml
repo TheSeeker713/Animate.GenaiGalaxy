@@ -3,7 +3,7 @@ name = "genai-galaxy-animate"
 compatibility_date = "2026-02-08"
 
 # Pages-specific configuration
-pages_build_output_dir = "dist"
+pages_build_output_dir = "out"
 
 # This file is optional for Cloudflare Pages
 # Pages works without it, but it's useful for:

@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 import { ErrorBoundary } from './ErrorBoundary'
 import { AlertTriangle } from 'lucide-react'
+import { navigateStudio } from '../lib/studioNav'
 
 type Props = {
   studioName: string
@@ -35,12 +35,13 @@ export function StudioErrorBoundary({ studioName, children }: Props) {
               >
                 Reload
               </button>
-              <Link
-                to="/"
+              <button
+                type="button"
+                onClick={() => navigateStudio('/')}
                 className="inline-flex items-center px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-sm font-medium transition-colors"
               >
                 Back to dashboard
-              </Link>
+              </button>
             </div>
           </div>
         </div>
